@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.TimelinePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:PhotoDesk.Controls"
+    NavigationCacheMode="Required">
+
+    <controls:PhotoTimeline x:Name="Timeline" PhotoInvoked="Timeline_PhotoInvoked" StateChanged="Timeline_StateChanged">
+        <controls:PhotoTimeline.Header>
+            <StackPanel Margin="4,24,4,0" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                    <TextBlock x:Name="TitleText" Style="{StaticResource PageTitleStyle}" />
+                    <Border x:Name="CountPill" Style="{StaticResource PillStyle}" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock x:Name="CountText" Style="{StaticResource CaptionTextBlockStyle}" />
+                    </Border>
+                    <ProgressRing x:Name="Busy" Width="20" Height="20" IsActive="False" />
+                    <Button x:Name="CullButton" VerticalAlignment="Center" Click="Cull_Click" Visibility="Collapsed"
+                            ToolTipService.ToolTip="{StaticResource UiText148}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE7C1;" FontSize="14" />
+                            <TextBlock Text="{StaticResource UiText22}" />
+                        </StackPanel>
+                    </Button>
+                    <ComboBox x:Name="RatingBox" VerticalAlignment="Center" SelectedIndex="0" MinWidth="128"
+                              SelectionChanged="RatingBox_SelectionChanged" Visibility="Collapsed"
+                              ToolTipService.ToolTip="{StaticResource UiText149}">
+                        <ComboBoxItem Content="{StaticResource UiText150}"/>
+                        <ComboBoxItem Content="{StaticResource UiText151}"/>
+                        <ComboBoxItem Content="{StaticResource UiText152}"/>
+                        <ComboBoxItem Content="{StaticResource UiText153}"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                </StackPanel>
+                <InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="True" />
+            </StackPanel>
+        </controls:PhotoTimeline.Header>
+    </controls:PhotoTimeline>
+</Page>

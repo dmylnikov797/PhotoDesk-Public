@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.WelcomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <Grid MinHeight="560">
+            <Border Style="{StaticResource CardStyle}" Width="460" Padding="36,32" Margin="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="16">
+                    <Image x:Name="Logo" Width="64" Height="64" HorizontalAlignment="Left" />
+                    <TextBlock Text="{StaticResource UiText199}" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource UiText200}"/>
+
+                    <TextBox x:Name="EmailBox" Header="Email" InputScope="EmailSmtpAddress" />
+                    <PasswordBox x:Name="PasswordBox" Header="{StaticResource UiText128}" KeyDown="PasswordBox_KeyDown" />
+
+                    <Expander x:Name="ServerExpander" Header="{StaticResource UiText201}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="12">
+                            <TextBox x:Name="LocalUrlBox" Header="{StaticResource UiText202}" PlaceholderText="https://server.example:2283" />
+                            <TextBox x:Name="ExternalUrlBox" Header="{StaticResource UiText203}" PlaceholderText="https://photos.example.com" />
+                            <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="{StaticResource UiText204}" />
+                        </StackPanel>
+                    </Expander>
+
+                    <InfoBar x:Name="ErrorBar" Severity="Error" IsClosable="False" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="SignInButton" Content="{StaticResource UiText130}" Style="{StaticResource AccentButtonStyle}" MinWidth="120" Click="SignIn_Click" />
+                        <ProgressRing x:Name="Busy" Width="24" Height="24" IsActive="False" />
+                    </StackPanel>
+
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                               Text="{StaticResource UiText205}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

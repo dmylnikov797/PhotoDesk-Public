@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.MapPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:PhotoDesk.Controls"
+    NavigationCacheMode="Required">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="460" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Margin="24,24,12,24" CornerRadius="12" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <WebView2 x:Name="MapView" />
+            <StackPanel x:Name="MapMessage" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        MaxWidth="420" Visibility="Collapsed">
+                <FontIcon Glyph="&#xE707;" FontSize="40" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock x:Name="MapMessageText" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <ProgressRing x:Name="MapBusy" Width="40" Height="40" IsActive="True" />
+        </Grid>
+
+        <controls:PhotoTimeline x:Name="AreaPhotos" Grid.Column="1" PhotoInvoked="AreaPhotos_PhotoInvoked"
+                                StateChanged="AreaPhotos_StateChanged" EmptyText="{StaticResource UiText76}">
+            <controls:PhotoTimeline.Header>
+                <StackPanel Margin="4,24,4,0" Spacing="4">
+                    <TextBlock Text="{StaticResource UiText6}" Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock x:Name="AreaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:PhotoTimeline.Header>
+        </controls:PhotoTimeline>
+    </Grid>
+</Page>

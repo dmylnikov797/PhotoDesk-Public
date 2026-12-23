@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="PhotoDesk.Controls.CropControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="Root" Background="Transparent" Padding="24"
+          SizeChanged="Root_SizeChanged"
+          PointerPressed="Root_PointerPressed" PointerMoved="Root_PointerMoved"
+          PointerReleased="Root_PointerReleased" PointerCaptureLost="Root_PointerCaptureLost">
+        <Canvas x:Name="Surface">
+            <Image x:Name="Img" Stretch="Fill" />
+            <!-- Darkens everything outside the crop (even-odd: outer rect minus inner rect). -->
+            <Path Fill="#B0000000" IsHitTestVisible="False">
+                <Path.Data>
+                    <GeometryGroup FillRule="EvenOdd">
+                        <RectangleGeometry x:Name="OuterRect" />
+                        <RectangleGeometry x:Name="InnerRect" />
+                    </GeometryGroup>
+                </Path.Data>
+            </Path>
+            <Rectangle x:Name="Frame" Stroke="White" StrokeThickness="2" IsHitTestVisible="False" />
+            <Line x:Name="ThirdV1" Stroke="#88FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+            <Line x:Name="ThirdV2" Stroke="#88FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+            <Line x:Name="ThirdH1" Stroke="#88FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+            <Line x:Name="ThirdH2" Stroke="#88FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+            <Ellipse x:Name="Handle0" Width="16" Height="16" Fill="White" Stroke="#FF5B5FD6" StrokeThickness="2" IsHitTestVisible="False" />
+            <Ellipse x:Name="Handle1" Width="16" Height="16" Fill="White" Stroke="#FF5B5FD6" StrokeThickness="2" IsHitTestVisible="False" />
+            <Ellipse x:Name="Handle2" Width="16" Height="16" Fill="White" Stroke="#FF5B5FD6" StrokeThickness="2" IsHitTestVisible="False" />
+            <Ellipse x:Name="Handle3" Width="16" Height="16" Fill="White" Stroke="#FF5B5FD6" StrokeThickness="2" IsHitTestVisible="False" />
+        </Canvas>
+    </Grid>
+</UserControl>

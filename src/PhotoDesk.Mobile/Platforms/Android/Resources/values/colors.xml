@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's colours (Pages/Ui.cs, Theme): the accent, and the page colour for the status bar. -->
+    <color name="colorPrimary">#FBFBFE</color>
+    <color name="colorPrimaryDark">#FBFBFE</color>
+    <color name="colorAccent">#4F46E5</color>
+</resources>

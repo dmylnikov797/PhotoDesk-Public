@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.SearchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:PhotoDesk.Controls"
+    xmlns:vm="using:PhotoDesk.ViewModels"
+    NavigationCacheMode="Required">
+
+    <Page.Resources>
+        <!-- No BasedOn: "DefaultDropDownButtonStyle" is not resolvable at runtime in WinAppSDK 1.6 (page load crash);
+             the control's default style still applies to everything not set here. -->
+        <Style x:Key="ChipStyle" TargetType="DropDownButton">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="14,6" />
+        </Style>
+    </Page.Resources>
+
+    <controls:PhotoTimeline x:Name="Results" MonthSelection="True" SelectionChanged="Results_SelectionChanged" PhotoInvoked="Results_PhotoInvoked" StateChanged="Results_StateChanged"
+                            EmptyText="{StaticResource UiText83}">
+        <controls:PhotoTimeline.Header>
+            <StackPanel Margin="4,24,4,0" Spacing="18">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock x:Name="TitleText" Text="{StaticResource UiText4}" Style="{StaticResource PageTitleStyle}" />
+                    <Button x:Name="DeleteSavedButton" Content="{StaticResource UiText84}" Visibility="Collapsed"
+                            VerticalAlignment="Center" Click="DeleteSaved_Click" />
+                </StackPanel>
+
+                <AutoSuggestBox x:Name="QueryBox" Width="720" HorizontalAlignment="Left" QueryIcon="Find"
+                                PlaceholderText="{StaticResource UiText85}"
+                                QuerySubmitted="QueryBox_QuerySubmitted" />
+
+                <!-- Filter chips -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <DropDownButton x:Name="PeopleChip" Style="{StaticResource ChipStyle}" Content="{StaticResource UiText5}">
+                        <DropDownButton.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" Closed="FilterFlyout_Closed">
+                                <StackPanel Width="320" Spacing="8">
+                                    <TextBox x:Name="PeopleFilterBox" PlaceholderText="{StaticResource UiText86}" TextChanged="PeopleFilterBox_TextChanged" />
+                                    <TextBlock Text="{StaticResource UiText87}"
+                                               Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <ListView x:Name="PeoplePicker" Height="380" SelectionMode="Multiple"
+                                              ContainerContentChanging="PeoplePicker_ContainerContentChanging">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:BirthdayItem">
+                                                <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,4">
+                                                    <PersonPicture Width="32" Height="32" DisplayName="{x:Bind Name}" ProfilePicture="{x:Bind Photo, Mode=OneWay}" />
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Bind Name}" />
+                                                        <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource CaptionTextBlockStyle}"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </StackPanel>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <DropDownButton x:Name="DatesChip" Style="{StaticResource ChipStyle}" Content="{StaticResource UiText88}">
+                        <DropDownButton.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" Closed="FilterFlyout_Closed">
+                                <StackPanel Spacing="12" Width="300">
+                                    <CalendarDatePicker x:Name="FromPicker" Header="{StaticResource UiText89}" PlaceholderText="{StaticResource UiText90}" HorizontalAlignment="Stretch" />
+                                    <CalendarDatePicker x:Name="ToPicker" Header="{StaticResource UiText91}" PlaceholderText="{StaticResource UiText90}" HorizontalAlignment="Stretch" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Content="{StaticResource UiText92}" Click="ThisYear_Click" />
+                                        <Button Content="{StaticResource UiText93}" Click="LastYear_Click" />
+                                        <Button Content="{StaticResource UiText94}" Click="ClearDates_Click" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <DropDownButton x:Name="PlaceChip" Style="{StaticResource ChipStyle}" Content="{StaticResource UiText95}">
+                        <DropDownButton.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" Closed="FilterFlyout_Closed">
+                                <StackPanel Spacing="12" Width="300">
+                                    <ComboBox x:Name="CountryBox" Header="{StaticResource UiText96}" HorizontalAlignment="Stretch" SelectionChanged="CountryBox_SelectionChanged" />
+                                    <ComboBox x:Name="CityBox" Header="{StaticResource UiText97}" HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <DropDownButton x:Name="CameraChip" Style="{StaticResource ChipStyle}" Content="{StaticResource UiText98}">
+                        <DropDownButton.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" Closed="FilterFlyout_Closed">
+                                <StackPanel Spacing="12" Width="300">
+                                    <ComboBox x:Name="MakeBox" Header="{StaticResource UiText99}" HorizontalAlignment="Stretch" SelectionChanged="MakeBox_SelectionChanged" />
+                                    <ComboBox x:Name="ModelBox" Header="{StaticResource UiText100}" HorizontalAlignment="Stretch" />
+                                </StackPanel>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <DropDownButton x:Name="TypeChip" Style="{StaticResource ChipStyle}" Content="{StaticResource UiText101}">
+                        <DropDownButton.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" Closed="FilterFlyout_Closed">
+                                <RadioButtons x:Name="TypeRadios" SelectedIndex="0">
+                                    <RadioButton Content="{StaticResource UiText102}"/>
+                                    <RadioButton Content="{StaticResource UiText103}"/>
+                                    <RadioButton Content="{StaticResource UiText104}"/>
+                                </RadioButtons>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <DropDownButton x:Name="MoreChip" Style="{StaticResource ChipStyle}" Content="{StaticResource UiText105}">
+                        <DropDownButton.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft" Closed="FilterFlyout_Closed">
+                                <StackPanel Spacing="10" Width="280">
+                                    <CheckBox x:Name="FavoritesCheck" Content="{StaticResource UiText106}" />
+                                    <CheckBox x:Name="NotInAlbumCheck" Content="{StaticResource UiText107}" />
+                                    <CheckBox x:Name="RejectedCheck" Content="{StaticResource UiText108}" />
+                                    <TextBlock Text="{StaticResource UiText109}" />
+                                    <RatingControl x:Name="RatingPicker" HorizontalAlignment="Left" IsClearEnabled="True" />
+                                </StackPanel>
+                            </Flyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+
+                    <Button x:Name="ResetButton" Content="{StaticResource UiText94}" Visibility="Collapsed" Click="Reset_Click" CornerRadius="16" />
+                    <Button x:Name="SaveButton" Visibility="Collapsed" Click="Save_Click" CornerRadius="16">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE734;" FontSize="13" />
+                            <TextBlock Text="{StaticResource UiText110}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Explore: shown before anything is searched -->
+                <StackPanel x:Name="ExplorePanel" Spacing="12">
+                    <TextBlock Text="{StaticResource UiText5}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <!-- Two rows of people, scrolled sideways. -->
+                    <GridView x:Name="PeopleRow" Height="272" SelectionMode="None" IsItemClickEnabled="True" ItemClick="PeopleRow_ItemClick"
+                              ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <GridView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsWrapGrid Orientation="Vertical" MaximumRowsOrColumns="2" />
+                            </ItemsPanelTemplate>
+                        </GridView.ItemsPanel>
+                        <GridView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BirthdayItem">
+                                <StackPanel Width="96" Spacing="6" Padding="0,6">
+                                    <!-- The face with the number of photos at its top right. -->
+                                    <Grid Width="84" Height="72" HorizontalAlignment="Center">
+                                        <PersonPicture Width="72" Height="72" DisplayName="{x:Bind Name, Mode=OneWay}" ProfilePicture="{x:Bind Photo, Mode=OneWay}" />
+                                        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-6,0"
+                                                Padding="6,1,6,2" CornerRadius="9" MinWidth="20"
+                                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                                BorderBrush="{ThemeResource SolidBackgroundFillColorBaseBrush}" BorderThickness="2">
+                                            <TextBlock Text="{x:Bind Subtitle}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                                       Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                        </Border>
+                                    </Grid>
+                                    <StackPanel Spacing="0">
+                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" />
+                                        <HyperlinkButton Content="{x:Bind BirthText, Mode=OneWay}" Click="Birthday_Click" HorizontalAlignment="Center"
+                                                         Padding="4,1" FontSize="11" ToolTipService.ToolTip="{StaticResource UiText81}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </GridView.ItemTemplate>
+                    </GridView>
+
+                    <TextBlock Text="{StaticResource UiText111}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="0,8,0,0" />
+                    <ListView x:Name="PlacesRow" Height="184" SelectionMode="None" IsItemClickEnabled="True" ItemClick="PlacesRow_ItemClick"
+                              ItemContainerStyle="{StaticResource TileItemStyle}"
+                              ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <ItemsStackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlaceItem">
+                                <Grid Width="168" Height="168" CornerRadius="12" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <Image Source="{x:Bind Cover, Mode=OneWay}" Stretch="UniformToFill" />
+                                    <Border Background="{StaticResource CardScrimBrush}" />
+                                    <StackPanel VerticalAlignment="Bottom" Margin="12">
+                                        <TextBlock Text="{x:Bind City}" Foreground="White" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind Subtitle}" Foreground="#DDFFFFFF" Style="{StaticResource CaptionTextBlockStyle}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <Grid Margin="0,8,0,0">
+                        <TextBlock Text="{StaticResource UiText6}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <HyperlinkButton Content="{StaticResource UiText112}" HorizontalAlignment="Right" Click="OpenMap_Click" />
+                    </Grid>
+                    <Grid Height="420" CornerRadius="12" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                        <WebView2 x:Name="MiniMap" />
+                        <TextBlock x:Name="MiniMapMessage" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="420"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <ProgressRing x:Name="MiniMapBusy" Width="32" Height="32" IsActive="True" />
+                        <Button x:Name="MiniMapAreaButton" Style="{StaticResource AccentButtonStyle}" Visibility="Collapsed"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Click="MiniMapArea_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE721;" FontSize="14" />
+                                <TextBlock x:Name="MiniMapAreaText" Text="{StaticResource UiText113}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel x:Name="ResultsHeader" Orientation="Horizontal" Spacing="12" Visibility="Collapsed" Margin="0,0,0,-16">
+                    <TextBlock x:Name="ResultsTitle" Text="{StaticResource UiText114}" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="24" />
+                    <Border x:Name="CountPill" Style="{StaticResource PillStyle}" VerticalAlignment="Center">
+                        <TextBlock x:Name="CountText" Style="{StaticResource CaptionTextBlockStyle}" />
+                    </Border>
+                    <ProgressRing x:Name="Busy" Width="18" Height="18" IsActive="False" />
+                    <Button x:Name="PersonEditButton" VerticalAlignment="Center" Click="PersonEdit_Click" Visibility="Collapsed"
+                            ToolTipService.ToolTip="{StaticResource UiText115}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                            <TextBlock Text="{StaticResource UiText81}" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SelectAllButton" VerticalAlignment="Center" Click="SelectAll_Click" Visibility="Collapsed"
+                            ToolTipService.ToolTip="{StaticResource UiText116}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8B3;" FontSize="14" />
+                            <TextBlock x:Name="SelectAllText" Text="{StaticResource UiText117}" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="CullButton" VerticalAlignment="Center" Click="Cull_Click" Visibility="Collapsed"
+                            ToolTipService.ToolTip="{StaticResource UiText118}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE7C1;" FontSize="14" />
+                            <TextBlock Text="{StaticResource UiText22}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <InfoBar x:Name="SearchError" Severity="Warning" IsClosable="True" />
+            </StackPanel>
+        </controls:PhotoTimeline.Header>
+    </controls:PhotoTimeline>
+</Page>

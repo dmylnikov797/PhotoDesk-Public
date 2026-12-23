@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.BirthdaysPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Margin="36,24,36,36" Spacing="20">
+            <StackPanel Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <TextBlock Text="{StaticResource UiText31}" Style="{StaticResource PageTitleStyle}" />
+                    <Border x:Name="CountPill" Style="{StaticResource PillStyle}" VerticalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock x:Name="CountText" Style="{StaticResource CaptionTextBlockStyle}" />
+                    </Border>
+                    <ProgressRing x:Name="Busy" Width="20" Height="20" IsActive="True" />
+                </StackPanel>
+                <TextBlock x:Name="RangeText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <InfoBar x:Name="MessageBar" IsClosable="False" />
+
+            <!-- Month calendars, laid out in 1–3 columns depending on the window width (built in code) -->
+            <Grid x:Name="CalendarHost" ColumnSpacing="20" RowSpacing="20" SizeChanged="CalendarHost_SizeChanged" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

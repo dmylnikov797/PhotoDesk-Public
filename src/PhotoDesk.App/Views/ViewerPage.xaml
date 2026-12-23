@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.ViewerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:PhotoDesk.Controls"
+    Background="Black">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ScrollViewer
+                x:Name="Scroller"
+                ZoomMode="Enabled"
+                MinZoomFactor="1"
+                MaxZoomFactor="8"
+                HorizontalScrollMode="Auto"
+                VerticalScrollMode="Auto"
+                HorizontalScrollBarVisibility="Hidden"
+                VerticalScrollBarVisibility="Hidden"
+                IsTabStop="False"
+                RightTapped="Scroller_RightTapped"
+                SizeChanged="Scroller_SizeChanged">
+                <Grid x:Name="ImageHost">
+                    <Image x:Name="Photo" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           RenderTransformOrigin="0.5,0.5">
+                        <!-- Instant feedback for a rotation until the server's re-rendered preview arrives -->
+                        <Image.RenderTransform>
+                            <CompositeTransform x:Name="PhotoTransform" />
+                        </Image.RenderTransform>
+                    </Image>
+                </Grid>
+            </ScrollViewer>
+
+            <ProgressRing x:Name="Busy" Width="40" Height="40" IsActive="False" />
+
+            <!-- Video: the player (streams from Immich) and the big play button over the still frame -->
+            <MediaPlayerElement x:Name="Video" Visibility="Collapsed" AreTransportControlsEnabled="True" AutoPlay="True"
+                                Stretch="Uniform" Margin="0,56,0,0" />
+            <StackPanel x:Name="PlayOverlay" Visibility="Collapsed" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Button x:Name="PlayButton" Width="92" Height="92" CornerRadius="46" Background="#AA000000" BorderThickness="2"
+                        BorderBrush="#66FFFFFF" HorizontalAlignment="Center" Click="Play_Click" ToolTipService.ToolTip="{StaticResource UiText175}">
+                    <FontIcon Glyph="&#xE768;" FontSize="36" Foreground="White" Margin="6,0,0,0" />
+                </Button>
+                <Border Background="#AA000000" CornerRadius="10" Padding="10,3" HorizontalAlignment="Center">
+                    <TextBlock x:Name="DurationText" Foreground="White" Style="{StaticResource CaptionTextBlockStyle}" />
+                </Border>
+            </StackPanel>
+
+            <Grid VerticalAlignment="Top" Padding="12,8">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#99000000" Offset="0" />
+                        <GradientStop Color="#00000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Style="{StaticResource ViewerButtonStyle}" Click="Back_Click" ToolTipService.ToolTip="{StaticResource UiText176}">
+                    <FontIcon Glyph="&#xE72B;" />
+                </Button>
+                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="DateText" Foreground="White" FontWeight="SemiBold" />
+                    <TextBlock x:Name="CounterText" Foreground="#BBFFFFFF" Style="{StaticResource CaptionTextBlockStyle}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="RotateLeftButton" Style="{StaticResource ViewerButtonStyle}" Click="RotateLeft_Click"
+                            ToolTipService.ToolTip="{StaticResource UiText177}">
+                        <FontIcon Glyph="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
+                            <FontIcon.RenderTransform>
+                                <ScaleTransform ScaleX="-1" />
+                            </FontIcon.RenderTransform>
+                        </FontIcon>
+                    </Button>
+                    <Button x:Name="RotateRightButton" Style="{StaticResource ViewerButtonStyle}" Click="RotateRight_Click"
+                            ToolTipService.ToolTip="{StaticResource UiText178}">
+                        <FontIcon Glyph="&#xE7AD;" />
+                    </Button>
+                    <Button x:Name="EnhanceButton" Style="{StaticResource ViewerButtonStyle}" Click="Enhance_Click"
+                            ToolTipService.ToolTip="{StaticResource UiText179}">
+                        <FontIcon Glyph="&#xE790;" />
+                    </Button>
+                    <Button x:Name="CropButton" Style="{StaticResource ViewerButtonStyle}" Click="Crop_Click"
+                            ToolTipService.ToolTip="{StaticResource UiText180}">
+                        <FontIcon Glyph="&#xE7A8;" />
+                    </Button>
+                    <Button x:Name="LiveButton" Style="{StaticResource ViewerButtonStyle}" Click="Live_Click" Visibility="Collapsed"
+                            Width="Auto" Padding="10,0" ToolTipService.ToolTip="{StaticResource UiText181}">
+                        <TextBlock Text="LIVE" FontWeight="Bold" FontSize="12" />
+                    </Button>
+                    <Border Width="1" Height="20" Margin="4,0" Background="#44FFFFFF" />
+                    <Button x:Name="FavoriteButton" Style="{StaticResource ViewerButtonStyle}" Click="Favorite_Click"
+                            ToolTipService.ToolTip="{StaticResource UiText182}">
+                        <FontIcon x:Name="FavoriteIcon" Glyph="&#xEB51;" />
+                    </Button>
+                    <!-- Star rating: a click sets it, a click on the same star clears it; keys 1–5 and 0 -->
+                    <StackPanel x:Name="StarsPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="2,0" />
+                    <Button x:Name="TrashButton" Style="{StaticResource ViewerButtonStyle}" Click="Trash_Click"
+                            ToolTipService.ToolTip="{StaticResource UiText183}">
+                        <FontIcon Glyph="&#xE74D;" />
+                    </Button>
+                    <ToggleButton x:Name="InfoToggle" Style="{StaticResource ViewerToggleStyle}" Click="InfoToggle_Click"
+                                  ToolTipService.ToolTip="{StaticResource UiText184}">
+                        <FontIcon Glyph="&#xE946;" />
+                    </ToggleButton>
+                </StackPanel>
+            </Grid>
+
+            <Button x:Name="PrevButton" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16"
+                    Style="{StaticResource ViewerArrowStyle}" Click="Prev_Click" ToolTipService.ToolTip="{StaticResource UiText185}">
+                <FontIcon Glyph="&#xE76B;" />
+            </Button>
+            <Button x:Name="NextButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="16"
+                    Style="{StaticResource ViewerArrowStyle}" Click="Next_Click" ToolTipService.ToolTip="{StaticResource UiText186}">
+                <FontIcon Glyph="&#xE76C;" />
+            </Button>
+
+            <InfoBar x:Name="EditBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" MaxWidth="560" IsClosable="True" />
+            <InfoBar x:Name="TrashBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" MaxWidth="560"
+                     IsClosable="True" Severity="Success">
+                <InfoBar.ActionButton>
+                    <Button Content="{StaticResource UiText48}" Click="UndoTrash_Click" ToolTipService.ToolTip="{StaticResource UiText187}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <ListView x:Name="MemoryStrip" Grid.Row="1" Visibility="Collapsed"
+                      Background="#FF1C1C21" Padding="12,4" RequestedTheme="Dark"
+                      SelectionMode="None" IsItemClickEnabled="True" ItemClick="MemoryStrip_ItemClick"
+                      ItemContainerStyle="{StaticResource TileItemStyle}"
+                      ContainerContentChanging="MemoryStrip_ContainerContentChanging"
+                      Loaded="MemoryStrip_Loaded" PointerWheelChanged="MemoryStrip_PointerWheelChanged"
+                      ScrollViewer.HorizontalScrollMode="Enabled" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsStackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ListView.ItemsPanel>
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Width="66" Height="88">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="20" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{Binding YearLabel}" HorizontalAlignment="Center"
+                                       Foreground="White" Style="{StaticResource CaptionTextBlockStyle}" />
+                            <Border Grid.Row="1" Width="{Binding Width}" Height="{Binding Height}"
+                                    CornerRadius="6" Background="#FF37373D">
+                                <Image Source="{Binding Photo.Thumbnail}" Stretch="UniformToFill" />
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!-- Crop editor: the unedited photo with the current rotation, crop frame on top -->
+            <Grid x:Name="CropLayer" Grid.RowSpan="2" Background="#FF111114" Visibility="Collapsed" RequestedTheme="Dark">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <controls:CropControl x:Name="Cropper" Margin="0,56,0,0" />
+                <ProgressRing x:Name="CropBusy" Width="40" Height="40" IsActive="False" />
+                <Grid Grid.Row="1" Padding="20,12" ColumnSpacing="12" Background="#FF1C1C21">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Text="{StaticResource UiText188}" VerticalAlignment="Center" Foreground="#BBFFFFFF" />
+                        <ComboBox x:Name="AspectBox" Width="170" SelectionChanged="AspectBox_SelectionChanged" />
+                        <Button Content="{StaticResource UiText189}" Click="CropRotate_Click" ToolTipService.ToolTip="{StaticResource UiText190}" />
+                    </StackPanel>
+                    <TextBlock x:Name="CropHint" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap"
+                               Style="{StaticResource CaptionTextBlockStyle}" Foreground="#99FFFFFF"
+                               Text="{StaticResource UiText191}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                        <Button Content="{StaticResource UiText192}" Click="CropReset_Click" />
+                        <Button Content="{StaticResource UiText161}" Click="CropCancel_Click" />
+                        <Button x:Name="CropApplyButton" Content="{StaticResource UiText193}" Style="{StaticResource AccentButtonStyle}" Click="CropApply_Click" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- Enhancement (E): live preview on the left, settings on the right -->
+        <Grid x:Name="EnhanceLayer" Grid.ColumnSpan="2" Canvas.ZIndex="10" Background="#FF111114" Visibility="Collapsed" RequestedTheme="Dark">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+            <Image x:Name="EnhanceImage" Stretch="Uniform" Margin="24" />
+            <Border x:Name="EnhanceCompareBadge" Visibility="Collapsed" Background="#CF1C1C21"
+                    HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,32,0,0" Padding="10,4">
+                <TextBlock x:Name="EnhanceCompareLabel" Foreground="White" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            </Border>
+            <ProgressRing x:Name="EnhanceBusy" Width="40" Height="40" IsActive="False" />
+            <Grid Grid.Column="1" Background="#FF1C1C21" Padding="20,20,20,16" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{StaticResource UiText194}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ToggleButton x:Name="EnhanceCompareButton" Content="{StaticResource UiText195}" HorizontalAlignment="Stretch" MinHeight="44" Click="EnhanceCompare_Click" />
+                </StackPanel>
+                <ScrollViewer x:Name="EnhanceSettingsScroll" Grid.Row="1">
+                    <StackPanel Spacing="8" Padding="0,0,12,0">
+                        <ComboBox x:Name="EnhanceCropBox" Header="{StaticResource UiText196}" HorizontalAlignment="Stretch"
+                                  SelectionChanged="EnhanceCrop_SelectionChanged">
+                            <ComboBoxItem Content="{StaticResource UiText192}" />
+                            <ComboBoxItem Content="4:5" />
+                            <ComboBoxItem Content="1:1" />
+                        </ComboBox>
+                        <TextBlock x:Name="EnhanceCropStatus" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="#BBFFFFFF" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+                        <Border x:Name="EnhanceControlsHost" />
+                    </StackPanel>
+                </ScrollViewer>
+                <StackPanel Grid.Row="2" Spacing="8">
+                    <TextBlock x:Name="EnhanceStatus" TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="#BBFFFFFF"
+                               AutomationProperties.LiveSetting="Polite" />
+                    <Button x:Name="EnhanceSaveButton" Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Height="44"
+                            Click="EnhanceSave_Click" ToolTipService.ToolTip="{StaticResource UiText197}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE74E;" FontSize="16" />
+                            <TextBlock Text="{StaticResource UiText198}" FontSize="16" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="EnhanceCancelButton" Content="{StaticResource UiText161}" HorizontalAlignment="Right" MinHeight="44" Click="EnhanceCancel_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- Info panel (I) -->
+        <Border x:Name="InfoPanel" Grid.Column="1" Width="360" Visibility="Collapsed"
+                Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1,0,0,0">
+            <ScrollViewer>
+                <StackPanel x:Name="InfoContent" Padding="24,20" Spacing="20" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Page>

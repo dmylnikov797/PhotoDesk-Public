@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Margin="36,24,36,36" Spacing="24" MaxWidth="680" HorizontalAlignment="Left">
+            <TextBlock Text="{StaticResource UiText119}" Style="{StaticResource PageTitleStyle}" />
+
+            <!-- Server -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="{StaticResource UiText120}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource UiText121}"/>
+                    <TextBox x:Name="LocalUrlBox" Header="{StaticResource UiText122}" PlaceholderText="https://server.example:2283" />
+                    <TextBox x:Name="ExternalUrlBox" Header="{StaticResource UiText123}" PlaceholderText="https://photos.example.com" />
+                </StackPanel>
+            </Border>
+
+            <!-- Account -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="{StaticResource UiText124}" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+                    <InfoBar x:Name="LegacyBar" Severity="Informational" IsClosable="False"
+                             Title="{StaticResource UiText125}"
+                             Message="{StaticResource UiText126}" />
+
+                    <Grid x:Name="SignedInPanel" ColumnSpacing="14" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <PersonPicture x:Name="AccountPicture" Width="44" Height="44" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="AccountName" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock x:Name="AccountEmail" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Content="{StaticResource UiText127}" Click="SignOut_Click" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel x:Name="SignInPanel" Spacing="12">
+                        <TextBox x:Name="EmailBox" Header="Email" InputScope="EmailSmtpAddress" />
+                        <PasswordBox x:Name="PasswordBox" Header="{StaticResource UiText128}" KeyDown="PasswordBox_KeyDown" />
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{StaticResource UiText129}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Name="SignInButton" Content="{StaticResource UiText130}" Style="{StaticResource AccentButtonStyle}" Click="SignIn_Click" />
+                            <ProgressRing x:Name="Busy" Width="24" Height="24" IsActive="False" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <InfoBar x:Name="ResultBar" IsClosable="True" />
+                </StackPanel>
+            </Border>
+
+            <!-- Cache & sync -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="{StaticResource UiText131}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Name="SyncInfo" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="CacheInfo" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                    <ToggleSwitch x:Name="PrefetchToggle" Header="{StaticResource UiText132}"
+                                  OnContent="{StaticResource UiText133}" OffContent="{StaticResource UiText134}"
+                                  Toggled="PrefetchToggle_Toggled" />
+
+                    <NumberBox x:Name="PreviewLimitBox" Header="{StaticResource UiText135}"
+                               Minimum="0.5" Maximum="100" SmallChange="0.5" LargeChange="1"
+                               SpinButtonPlacementMode="Inline" Width="260" HorizontalAlignment="Left"
+                               ValueChanged="PreviewLimitBox_ValueChanged" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Name="SyncButton" Click="SyncNow_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE895;" FontSize="14" />
+                                <TextBlock Text="{StaticResource UiText136}" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="ClearCache_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                <TextBlock Text="{StaticResource UiText137}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{StaticResource UiText138}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ComboBox x:Name="LanguageChoice" Header="{StaticResource UiText139}" SelectionChanged="LanguageChanged">
+                        <ComboBoxItem Content="English"/>
+                        <ComboBoxItem Content="Русский"/>
+                    </ComboBox>
+                    <TextBlock x:Name="RestartHint" Text="{StaticResource UiText140}" Visibility="Collapsed" TextWrapping="Wrap"/>
+                    <RadioButtons x:Name="ThemeChoice" Header="{StaticResource UiText141}" SelectionChanged="ThemeChoice_SelectionChanged">
+                        <RadioButton Content="{StaticResource UiText142}"/>
+                        <RadioButton Content="{StaticResource UiText143}"/>
+                        <RadioButton Content="{StaticResource UiText144}"/>
+                    </RadioButtons>
+                </StackPanel>
+            </Border>
+
+            <!-- About: version and problem report -->
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="{StaticResource UiText145}" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Name="VersionText" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Click="Report_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xEBE8;" FontSize="14" />
+                                <TextBlock Text="{StaticResource UiText146}" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="{StaticResource UiText147}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0-android</TargetFramework>
+        <UseDefaultPublishRuntimeIdentifier>false</UseDefaultPublishRuntimeIdentifier>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>PhotoDesk.Mobile</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<ApplicationTitle>PhotoDesk Public</ApplicationTitle>
+		<ApplicationId>org.photodesk.publicclient</ApplicationId>
+		<ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
+		<ApplicationVersion>9</ApplicationVersion>
+
+		<SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+		<!-- One APK that installs on any phone, not a Play Store bundle. -->
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+		<RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.png" />
+		<MauiSplashScreen Include="Resources\Splash\splash.png" Color="#FFFFFF" BaseSize="128,128" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\map.html" LogicalName="map.html" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\photos.js" LogicalName="photos.js" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\world.js" LogicalName="world.js" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\leaflet.js" LogicalName="leaflet.js" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\leaflet.css" LogicalName="leaflet.css" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\leaflet.markercluster.js" LogicalName="leaflet.markercluster.js" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\markercluster.css" LogicalName="markercluster.css" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\leaflet-license.txt" LogicalName="leaflet-license.txt" />
+		<MauiAsset Include="..\PhotoDesk.App\Assets\markercluster-license.txt" LogicalName="markercluster-license.txt" />
+	</ItemGroup>
+
+	<!-- The shared core, compiled into the app; the Windows settings store stays on Windows. -->
+	<ItemGroup>
+		<Compile Include="..\PhotoDesk.Core\**\*.cs"
+                 Exclude="..\PhotoDesk.Core\obj\**;..\PhotoDesk.Core\bin\**;..\PhotoDesk.Core\Settings\SettingsStore.cs"
+		         Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+		<EmbeddedResource Include="..\PhotoDesk.Core\Strings.en.json" LogicalName="PhotoDesk.Core.Strings.en.json" Link="Core\Strings.en.json" WithCulture="false" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.10" />
+	</ItemGroup>
+
+</Project>

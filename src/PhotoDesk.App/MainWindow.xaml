@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="PhotoDesk.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:library="using:PhotoDesk.Core.Library"
+    xmlns:services="using:PhotoDesk.Services"
+    Title="PhotoDesk">
+
+    <Grid x:Name="Root" AllowDrop="True" DragOver="Root_DragOver" Drop="Root_Drop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar: logo, search, connection status. The whole row drags the window except the search box. -->
+        <Grid x:Name="TitleBar" Background="Transparent" SizeChanged="TitleBar_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="CaptionButtonsColumn" Width="140" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,0,0,0" VerticalAlignment="Center">
+                <Image x:Name="TitleLogo" Width="24" Height="24" />
+                <TextBlock Text="PhotoDesk" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <AutoSuggestBox
+                x:Name="SearchBox"
+                Grid.Column="1"
+                MaxWidth="560"
+                VerticalAlignment="Center"
+                PlaceholderText="{StaticResource UiText1}"
+                QueryIcon="Find"
+                TextMemberPath="Title"
+                UpdateTextOnSelect="False"
+                TextChanged="SearchBox_TextChanged"
+                SuggestionChosen="SearchBox_SuggestionChosen"
+                QuerySubmitted="SearchBox_QuerySubmitted">
+                <AutoSuggestBox.ItemTemplate>
+                    <DataTemplate x:DataType="library:Suggestion">
+                        <StackPanel Orientation="Horizontal" Spacing="10" Padding="0,4">
+                            <FontIcon Glyph="{x:Bind services:Ui.SuggestionGlyph(Kind)}" FontSize="14"
+                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{x:Bind Title}" />
+                            <TextBlock Text="{x:Bind Detail}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </AutoSuggestBox.ItemTemplate>
+            </AutoSuggestBox>
+
+            <StackPanel x:Name="StatusPill" Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="16,0" VerticalAlignment="Center">
+                <ProgressRing x:Name="StatusBusy" Width="14" Height="14" IsActive="False" />
+                <TextBlock x:Name="StatusActivity" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" Margin="0,0,8,0" />
+                <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="Gray" />
+                <TextBlock x:Name="StatusText" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <NavigationView
+            x:Name="Nav"
+            Grid.Row="1"
+            PaneDisplayMode="Left"
+            OpenPaneLength="260"
+            IsSettingsVisible="True"
+            IsBackButtonVisible="Collapsed"
+            IsTitleBarAutoPaddingEnabled="False"
+            SelectionChanged="Nav_SelectionChanged">
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="{StaticResource UiText2}" Tag="home">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText3}" Tag="photos">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE91B;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="SearchItem" Content="{StaticResource UiText4}" Tag="search" SelectsOnInvoked="True" IsExpanded="True">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE721;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText5}" Tag="people">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText6}" Tag="map">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE707;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText7}" Tag="upload">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE898;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText8}" Tag="sharing">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItemHeader Content="{StaticResource UiText9}" />
+
+                <NavigationViewItem Content="{StaticResource UiText10}" Tag="favorites">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xEB51;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="AlbumsItem" Content="{StaticResource UiText11}" Tag="albums" IsExpanded="False" SelectsOnInvoked="True">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE8F1;" /></NavigationViewItem.Icon>
+                    <NavigationViewItem.ContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="{StaticResource UiText12}" Click="NewAlbumMenu_Click">
+                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE710;" /></MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </NavigationViewItem.ContextFlyout>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText13}" Tag="archive">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE7B8;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText14}" Tag="locked">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE72E;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="{StaticResource UiText15}" Tag="trash">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE74D;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.PaneFooter>
+                <Grid x:Name="UserCard" Margin="12,4,12,8" ColumnSpacing="10" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <PersonPicture x:Name="UserPicture" Width="32" Height="32" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="UserName" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="ServerText" Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Grid>
+            </NavigationView.PaneFooter>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Frame x:Name="ContentFrame" Grid.Row="1" Navigated="ContentFrame_Navigated" />
+                <InfoBar x:Name="NoticeBar" Grid.Row="1" Severity="Success" IsOpen="False" IsClosable="True" MaxWidth="560"
+                         HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,96">
+                    <InfoBar.ActionButton>
+                        <HyperlinkButton x:Name="NoticeAction" Content="{StaticResource UiText16}" Click="NoticeAction_Click" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+            </Grid>
+        </NavigationView>
+
+        <Grid x:Name="AlbumDragPreview" Grid.RowSpan="2" Width="108" Height="80"
+              HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
+              Visibility="Collapsed" Opacity="0.94" AutomationProperties.AccessibilityView="Raw">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="AlbumDragPosition" />
+            </Grid.RenderTransform>
+            <Border CornerRadius="10" BorderThickness="2"
+                    BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                    Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}">
+                <Grid CornerRadius="8">
+                    <FontIcon Glyph="&#xE91B;" FontSize="26" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <Image x:Name="AlbumDragImage" Stretch="UniformToFill" />
+                </Grid>
+            </Border>
+            <Border x:Name="AlbumDragPreviewAccent" CornerRadius="10" BorderThickness="2"
+                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+            <Border x:Name="AlbumDragCountBadge" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,6,6" Padding="7,2" MinWidth="24" CornerRadius="10"
+                    Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="Collapsed">
+                <TextBlock x:Name="AlbumDragCountText" HorizontalAlignment="Center"
+                           Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                           FontSize="12" FontWeight="SemiBold" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

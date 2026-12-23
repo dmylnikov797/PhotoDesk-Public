@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="PhotoDesk.Views.PlaceholderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" MaxWidth="440" Margin="0,0,0,80">
+            <Border Width="88" Height="88" CornerRadius="24" HorizontalAlignment="Center" Background="{StaticResource BrandGradient}" Opacity="0.9">
+                <FontIcon x:Name="Glyph" FontSize="38" Foreground="White" />
+            </Border>
+            <TextBlock x:Name="TitleText" Style="{StaticResource PageTitleStyle}" HorizontalAlignment="Center" />
+            <TextBlock x:Name="BodyText" TextWrapping="Wrap" TextAlignment="Center"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Border Style="{StaticResource PillStyle}" HorizontalAlignment="Center">
+                <TextBlock Text="{StaticResource UiText82}" Style="{StaticResource CaptionTextBlockStyle}" />
+            </Border>
+        </StackPanel>
+    </Grid>
+</Page>
